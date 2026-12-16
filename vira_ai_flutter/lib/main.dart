@@ -3,6 +3,7 @@ import 'screens/sign_in_screen.dart';
 import 'dart:math' as math;
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
@@ -888,8 +889,13 @@ class _ViraVoiceScreenState extends State<ViraVoiceScreen>
   final stt.SpeechToText speech = stt.SpeechToText();
   final FlutterTts tts = FlutterTts();
   final AudioPlayer neuralPlayer = AudioPlayer();
-  bool neuralVoice = true;
-  String neuralUrl = 'http://localhost:8765';
+  static const cloudNeuralUrl = String.fromEnvironment('NEURAL_TTS_URL');
+  static bool get localVoiceHost => !kIsWeb ||
+      const ['localhost', '127.0.0.1', '::1'].contains(Uri.base.host);
+  bool neuralVoice = localVoiceHost || cloudNeuralUrl.isNotEmpty;
+  String neuralUrl = cloudNeuralUrl.isNotEmpty
+      ? cloudNeuralUrl
+      : (localVoiceHost ? 'http://localhost:8765' : '');
   final TextEditingController typed = TextEditingController();
   late final AnimationController pulse;
   final List<Map<String, String>> history = [];
@@ -1018,7 +1024,9 @@ class _ViraVoiceScreenState extends State<ViraVoiceScreen>
       });
       if (!muted && reply.isNotEmpty) {
         if (neuralVoice) {
-          // The local FastAPI server synthesizes a WAV; no paid API keys.
+          // Use a configured neural service, falling back to browser speech.
+          try {
+          if (neuralUrl.isEmpty) throw StateError('Neural voice not configured');
           final audioResponse = await http
               .post(
                 Uri.parse('$neuralUrl/tts'),
@@ -1038,6 +1046,12 @@ class _ViraVoiceScreenState extends State<ViraVoiceScreen>
           }
           if (!mounted || id != requestId) return;
           await neuralPlayer.play(BytesSource(audioResponse.bodyBytes));
+          } catch (_) {
+            if (!mounted || id != requestId) return;
+            await tts.setSpeechRate(0.48);
+            await tts.setVolume(1.0);
+            await tts.speak(reply);
+          }
         } else {
           await tts.setSpeechRate(0.48);
           await tts.setVolume(1.0);
@@ -1050,8 +1064,7 @@ class _ViraVoiceScreenState extends State<ViraVoiceScreen>
       if (mounted && id == requestId)
         setState(() {
           state = 'READY';
-          error =
-              'Voice / TTS request failed: $e. Check local neural TTS server on port 8765, or switch neural voice off.';
+          error = 'AI or speech request failed. Please retry or check your connection.';
         });
     } finally {
       if (mounted && id == requestId) setState(() => busy = false);
@@ -1340,13 +1353,13 @@ class _ViraVoiceScreenState extends State<ViraVoiceScreen>
                       const SizedBox(width: 8),
                       Switch(
                         value: neuralVoice,
-                        onChanged: (v) => setState(() => neuralVoice = v),
+                        onChanged: neuralUrl.isEmpty ? null : (v) => setState(() => neuralVoice = v),
                       ),
                     ],
                   ),
                   if (neuralVoice)
                     const Text(
-                      'Kokoro ONNX / bm_george / local port 8765',
+                      'Kokoro ONNX / bm_george',
                       style: TextStyle(color: viraMuted, fontSize: 10),
                     ),
                   const SizedBox(height: 16),
@@ -1380,7 +1393,7 @@ class _ViraVoiceScreenState extends State<ViraVoiceScreen>
                   ),
                   const SizedBox(height: 10),
                   const Text(
-                    'Microphone requires browser permission. Wake-word activation '
+                    'Public demo: messages and saved AI context may be processed by a cloud AI provider. Avoid sensitive information. Microphone requires browser permission. Wake-word activation '
                     'and voice authentication are not yet implemented. '
                     'Auto-continue depends on browser microphone policies.',
                     textAlign: TextAlign.center,
@@ -1634,7 +1647,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
           () => messages.add({
             'role': 'error',
             'content':
-                'Ollama unavailable: $e\nCheck Settings, model and network.',
+                'AI provider unavailable. Please check your connection or try again.',
           }),
         );
     } finally {
