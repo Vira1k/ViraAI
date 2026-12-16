@@ -2,57 +2,121 @@
 
 **Your Voice. Your Memory. Your AI.**
 
-VIRA AI is a local-first personal AI assistant prototype built with Flutter, Serverpod, PostgreSQL and Ollama. It combines conversational AI with user-specific memory and a voice interface.
+![Flutter](https://img.shields.io/badge/Flutter-Frontend-02569B?logo=flutter)
+![Dart](https://img.shields.io/badge/Dart-Backend%20%26%20Client-0175C2?logo=dart)
+![Serverpod](https://img.shields.io/badge/Serverpod-4.2.0-6254C8)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Smart%20Memory-4169E1?logo=postgresql)
+![Ollama](https://img.shields.io/badge/Ollama-Local%20AI-black)
+![Status](https://img.shields.io/badge/Status-Hackathon%20MVP-orange)
 
-## What the project demonstrates
+VIRA AI is a local-first personal AI assistant prototype built with Flutter, Serverpod, PostgreSQL and Ollama. It combines conversational AI, user-specific memory and a voice interface to help users interact with AI while retaining control over their data.
 
-- AI chat powered by the local Qwen 2.5 3B model.
-- Smart Memory: explicit remember requests and selected personal facts are saved in PostgreSQL, deduplicated and supplied as context in future conversations.
-- Serverpod authentication with email and anonymous identity providers configured. Anonymous sign-in is intended for convenient judge access without an email OTP.
-- Voice interface with speech recognition and optional local Kokoro neural text-to-speech.
-- Flutter dashboard, assistant modes and memory management.
+## Demo Video
 
-AI chat and memory recall were demonstrated locally. Anonymous sign-in and voice features require separate end-to-end verification. The dashboard also lists planned modules; not every listed module is implemented. Voice biometric authentication is not implemented.
+[**Watch the VIRA AI Hackathon Demo**](./ViraAI_Silent_Hackathon_Demo.mp4)
+
+The silent, captioned video showcases actual AI chat and Smart Memory screenshots and explains the Serverpod architecture. It is a presentation of the prototype, not a live screen recording.
+
+## Problem Statement
+
+Conventional AI assistants often depend on remote inference and lack durable, user-controlled personal context. VIRA AI explores an alternative that combines local model inference with authenticated, persistent memory and an accessible conversational interface.
+
+## Proposed Solution
+
+VIRA AI uses Serverpod to coordinate authentication, memory storage and requests to a locally hosted language model. Flutter provides a cross-platform interface, and an optional Python voice service enables neural speech synthesis.
+
+## Features and Implementation Status
+
+| Feature | Status |
+| --- | --- |
+| AI chat with Qwen 2.5 3B via Ollama | Demonstrated locally |
+| Smart Memory saving and recall | Demonstrated locally |
+| User-scoped PostgreSQL memory and deduplication | Implemented |
+| Flutter dashboard and assistant modes | Implemented interface |
+| Serverpod email and anonymous identity providers | Configured; end-to-end sign-in verification pending |
+| Speech recognition and optional Kokoro neural TTS | Voice interface implemented; end-to-end testing pending |
+| Voice biometric authentication | Planned |
+| Advanced assistant modules, RAG and automation | Planned or prototype interfaces |
+
+The dashboard lists additional modules as part of the product vision; not all listed capabilities are functional in the current MVP.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    U[User] --> F[Flutter app]
+    U[User] --> F[Flutter application]
     F --> S[Serverpod API]
     S --> A[Authentication]
-    S --> P[(PostgreSQL)]
-    S --> O[Ollama / Qwen 2.5]
-    F --> V[Optional local voice service]
+    S --> P[(PostgreSQL memory)]
+    S --> O[Ollama / Qwen 2.5 3B]
+    F --> V[Optional Python voice service]
+    V --> K[Kokoro neural TTS]
 ```
 
-## Repository structure
+### How Smart Memory Works
 
-| Directory | Purpose |
+1. The authenticated user sends a message to the Serverpod AI endpoint.
+2. Explicit remember requests and selected personal facts are extracted.
+3. New facts are deduplicated and saved in PostgreSQL against the authenticated user's identifier.
+4. Stored memories are retrieved and included as factual context for the local model.
+5. The assistant returns a personalized response to the Flutter interface.
+
+## Technology Stack
+
+| Layer | Technology |
 | --- | --- |
-| vira_ai_flutter | Flutter application |
-| vira_ai_server | Serverpod backend, AI endpoint, authentication and database migrations |
-| vira_ai_client | Generated Dart API client |
-| vira_ai_flutter/voice_backend | Optional Python voice service |
+| Frontend | Flutter, Dart |
+| Backend | Serverpod 4.2.0, Dart |
+| API client | Generated Serverpod Dart client |
+| Database | PostgreSQL |
+| Local AI | Ollama, Qwen 2.5 3B |
+| Authentication | Serverpod email and anonymous identity providers |
+| Optional voice service | Python, FastAPI, Kokoro ONNX |
+| Development infrastructure | Docker, Git, GitHub |
 
-## Run locally
+## Repository Structure
 
-Prerequisites: Flutter SDK compatible with the project, Dart, Serverpod CLI (project uses Serverpod 4.2.0), Docker and Ollama. Use a current compatible SDK and follow the package constraints in the pubspec files.
+```text
+ViraAI/
+├── vira_ai_flutter/          # Flutter application
+│   └── voice_backend/        # Optional Python voice service
+├── vira_ai_server/           # Serverpod backend and migrations
+├── vira_ai_client/           # Generated Dart API client
+├── ViraAI_Silent_Hackathon_Demo.mp4
+└── README.md
+```
 
-Clone this repository:
+## Getting Started
+
+### Prerequisites
+
+- Flutter and Dart SDKs compatible with the repository's package constraints
+- Serverpod CLI compatible with Serverpod 4.2.0
+- Docker and Docker Compose
+- Ollama
+- Python (optional, for neural voice service)
+- Edge or Chrome for the web prototype
+
+### 1. Clone the repository
 
 ```sh
 git clone https://github.com/Vira1k/ViraAI.git
 cd ViraAI
 ```
 
-Pull the local AI model and ensure Ollama is running:
+### 2. Set up the local AI model
 
 ```sh
 ollama pull qwen2.5:3b
 ```
 
-In a separate terminal, configure Serverpod's ignored local `vira_ai_server/config/passwords.yaml` with development database credentials matching your own Docker Compose configuration and the required JWT secrets for Serverpod 4.2. Generate fresh secrets rather than copying another user's credentials. See [Serverpod documentation](https://docs.serverpod.dev/).
+Ensure Ollama is running on `http://127.0.0.1:11434`. The current AI endpoint uses this local address.
+
+### 3. Configure and run Serverpod
+
+Create the ignored local `vira_ai_server/config/passwords.yaml` using the Serverpod 4.2 configuration format. Configure fresh database credentials in both Docker Compose and the local passwords file, and generate the required JWT secrets. Do not reuse credentials visible in repository history. See the [Serverpod documentation](https://docs.serverpod.dev/) for configuration details.
+
+From the repository root:
 
 ```sh
 cd vira_ai_server
@@ -62,7 +126,11 @@ serverpod generate
 dart run bin/main.dart --apply-migrations
 ```
 
-In a new terminal, from the repository root:
+Keep the server running.
+
+### 4. Launch the Flutter application
+
+In a separate terminal, from the repository root:
 
 ```sh
 cd vira_ai_flutter
@@ -70,22 +138,37 @@ flutter pub get
 flutter run -d edge --dart-define=SERVER_URL=http://localhost:8080/
 ```
 
-Use Chrome instead of Edge if appropriate for your system. The API runs on port 8080; Serverpod's web server uses port 8082.
+Use `-d chrome` instead if appropriate for your system.
 
-The optional neural voice backend needs Python dependencies from `voice_backend/requirements.txt`, compatible Kokoro model and voice files, and a running local service on port 8765. Model weights and virtual environments are excluded from Git. Browser microphone access also needs permission. Text chat does not require the voice service.
+| Service | Default local address |
+| --- | --- |
+| Serverpod API | http://localhost:8080 |
+| Serverpod web server | http://localhost:8082 |
+| Ollama | http://localhost:11434 |
+| Optional neural voice backend | http://localhost:8765 |
 
-## Demo walkthrough
+### 5. Optional neural voice setup
 
-1. Open the app and sign in. Try the anonymous sign-in option where available.
-2. Send: "Hello Vira, introduce yourself."
-3. Send: "Remember that my favorite language is Python."
-4. Ask: "What is my favorite language?"
-5. Open Personal Memory to view stored facts.
-6. Try voice mode if the microphone and voice service are configured.
+The voice service requires the Python dependencies listed in `vira_ai_flutter/voice_backend/requirements.txt`, compatible Kokoro model and voice files, and a running local service on port 8765. Model weights, private recordings and Python virtual environments are excluded from Git. Allow microphone access in the browser when testing voice input.
 
-## Privacy and limitations
+The text chat and memory demo can be tested without the optional voice backend. The complete voice setup has not been independently verified.
 
-The inference model runs locally and memory queries are scoped to the authenticated user's identifier. This is a hackathon prototype, not a production security guarantee. Avoid entering sensitive personal data. Use fresh database credentials, bind development services to loopback, configure rate limits and secure authentication before exposing the app publicly. The repository is not a hosted live demo: localhost services must run on the evaluator's own machine. Production hosting and biometric voice authentication are future work.
+## Judge Demo Walkthrough
+
+1. Launch the local app and sign in. Try anonymous sign-in where available.
+2. Open AI Chat and send: `Hello Vira, introduce yourself.`
+3. Send: `Remember that my favorite language is Python.`
+4. Ask: `What is my favorite language?`
+5. Open Personal Memory to inspect saved facts.
+6. Try voice mode if the microphone and voice service have been configured.
+
+## Privacy and Security
+
+- Language model inference runs locally through Ollama.
+- Memory queries are scoped to the authenticated user's identifier.
+- Private configuration files, model weights and voice recordings are intended to stay outside source control.
+- This is a hackathon prototype, not a production security guarantee. Avoid entering sensitive data and do not expose development services to the public internet without additional safeguards.
+- Development credentials previously committed to the repository must be rotated before deployment. Public hosting requires secure configuration, authentication verification, rate limiting and appropriate data protection.
 
 ## Future Roadmap
 
@@ -93,14 +176,30 @@ The following capabilities are planned improvements, not claims about the curren
 
 | Phase | Planned improvements |
 | --- | --- |
-| Phase 1 — Reliability and security | Verify guest and email sign-in, finish end-to-end voice testing, improve error handling, rotate development credentials, add rate limits, automated tests and a reproducible deployment setup. |
-| Phase 2 — Advanced voice | Wake-word activation, continuous conversation, interruption handling, multilingual speech (English, Hindi and Hinglish), and optional voice biometric verification with liveness checks and a secure fallback. |
-| Phase 3 — Intelligent memory | Semantic memory search using embeddings, retrieval-augmented generation (RAG) over personal documents, memory editing and deletion, and user-controlled retention. |
-| Phase 4 — Personal productivity | Reminders, calendar integration, task planning, document summarization, OCR and image understanding, with explicit confirmation for sensitive actions. |
-| Phase 5 — Local-first AI platform | Faster inference, configurable local and optional cloud models, mobile and desktop optimization, encrypted synchronization, and a privacy-conscious hosted demo. |
+| **1 — Reliability and security** | Verify guest and email sign-in, complete voice testing, improve error handling, rotate credentials, introduce rate limits, automated tests and reproducible deployment. |
+| **2 — Advanced voice AI** | Hey Vira wake-word activation, continuous conversations, interruption handling, English/Hindi/Hinglish support, optional voice biometric verification with liveness checks and secure fallback. |
+| **3 — Intelligent memory** | Semantic memory search, vector embeddings, RAG over personal documents, memory editing and deletion, user-controlled retention. |
+| **4 — Personal productivity** | Calendar integration, reminders, task planning, document summarization, OCR, image understanding and explicitly authorized automation. |
+| **5 — Local-first AI platform** | Faster inference, configurable local and optional cloud models, mobile and desktop optimization, encrypted synchronization and a privacy-conscious hosted demo. |
 
-**Long-term vision:** Build VIRA into a proactive, multilingual personal AI assistant that understands user context, supports daily workflows and keeps users in control of their data.
+### Long-Term Vision
 
-## Author
+Build VIRA into a proactive, multilingual personal AI assistant that understands user context, supports daily workflows and keeps users in control of their data.
 
-Vishal Kumar Singh — [GitHub](https://github.com/Vira1k)
+## Current Limitations
+
+- The prototype runs locally; a public live deployment is not currently documented as available.
+- Local inference speed depends on the host computer and model.
+- Anonymous login and voice features require further end-to-end testing.
+- Voice biometric authentication and advanced assistant modules are future work.
+- The demo video is a silent screenshot-based presentation rather than a live recording.
+
+## Developer
+
+**Vishal Kumar Singh**
+
+[GitHub](https://github.com/Vira1k) | [ViraAI Repository](https://github.com/Vira1k/ViraAI)
+
+---
+
+**VIRA AI — Your Voice. Your Memory. Your AI.**
