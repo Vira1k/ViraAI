@@ -7,6 +7,25 @@ class AiEndpoint extends Endpoint {
   @override
   bool get requireLogin => true;
 
+  static DateTime _window = DateTime.now();
+  static final Map<String, int> _requests = {};
+  static int _total = 0;
+
+  void _checkCloudLimit(String owner) {
+    final now = DateTime.now();
+    if (now.difference(_window).inSeconds >= 60) {
+      _window = now;
+      _requests.clear();
+      _total = 0;
+    }
+    final count = _requests[owner] ?? 0;
+    if (count >= 5 || _total >= 25) {
+      throw Exception('Demo usage limit reached. Please try again shortly.');
+    }
+    _requests[owner] = count + 1;
+    _total++;
+  }
+
   String? extractMemory(String message) {
     final text = message.replaceFirst(RegExp(r'^\[Mode:.*?\]\s*'), '').trim();
 
@@ -39,6 +58,12 @@ class AiEndpoint extends Endpoint {
     String message,
   ) async {
     final ownerId = session.authenticated!.userIdentifier;
+    final apiKey = Platform.environment['GROQ_API_KEY']?.trim() ?? '';
+    final cloud = apiKey.isNotEmpty;
+    if (message.trim().isEmpty || message.length > 4000) {
+      throw Exception('Message must contain 1–4000 characters.');
+    }
+    if (cloud) _checkCloudLimit(ownerId.toString());
 
     final fact = extractMemory(message);
     bool saved = false;
@@ -77,14 +102,23 @@ class AiEndpoint extends Endpoint {
 
     try {
       final request = await client.postUrl(
-        Uri.parse('http://127.0.0.1:11434/api/chat'),
+        Uri.parse(cloud
+            ? 'https://api.groq.com/openai/v1/chat/completions'
+            : 'http://127.0.0.1:11434/api/chat'),
       );
 
       request.headers.contentType = ContentType.json;
+      if (cloud) {
+        request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $apiKey');
+      }
 
       request.write(
         jsonEncode({
-          'model': 'qwen2.5:3b',
+          'model': cloud
+              ? (Platform.environment['GROQ_MODEL'] ?? 'openai/gpt-oss-20b')
+              : 'qwen2.5:3b',
+          if (cloud) 'max_completion_tokens': 1024,
+          if (cloud) 'reasoning_effort': 'low',
           'stream': false,
           'messages': [
             {
@@ -116,7 +150,9 @@ class AiEndpoint extends Endpoint {
       }
 
       final data = jsonDecode(body);
-      final answer = data['message']['content'] as String;
+      final answer = (cloud
+          ? data['choices'][0]['message']['content']
+          : data['message']['content']) as String;
 
       return saved ? '$answer\n\n[Memory saved]' : answer;
     } finally {
