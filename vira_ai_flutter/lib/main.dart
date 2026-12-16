@@ -940,7 +940,7 @@ class _ViraVoiceScreenState extends State<ViraVoiceScreen>
   }
 
   Future<void> _startListening() async {
-    if (busy || muted || disposed) return;
+    if (busy || disposed) return;
     error = '';
     try {
       if (!initialized) {
@@ -980,7 +980,6 @@ class _ViraVoiceScreenState extends State<ViraVoiceScreen>
           if (!mounted || disposed) return;
           setState(() => transcript = result.recognizedWords);
           if (result.finalResult && result.recognizedWords.trim().isNotEmpty) {
-            speech.stop();
             _send(result.recognizedWords.trim());
           }
         },
@@ -1002,7 +1001,6 @@ class _ViraVoiceScreenState extends State<ViraVoiceScreen>
   Future<void> _send(String text) async {
     if (busy || text.trim().isEmpty || disposed) return;
     final id = ++requestId;
-    await speech.stop();
     if (!mounted) return;
     setState(() {
       busy = true;
@@ -1012,6 +1010,10 @@ class _ViraVoiceScreenState extends State<ViraVoiceScreen>
       history.add({'role': 'user', 'content': text});
     });
     try {
+      if (speech.isListening) {
+        try { await speech.stop(); } catch (_) { /* Keep text submission usable. */ }
+      }
+      if (!mounted || id != requestId) return;
       final reply = await client.ai.chat(
         '[Mode: Voice Chat] $text',
       );
@@ -1061,13 +1063,35 @@ class _ViraVoiceScreenState extends State<ViraVoiceScreen>
         setState(() => state = 'READY');
       }
     } catch (e) {
-      if (mounted && id == requestId)
+      if (mounted && id == requestId) {
         setState(() {
           state = 'READY';
-          error = 'AI or speech request failed. Please retry or check your connection.';
+          error = 'AI or speech request failed. Please retry. If the reply is visible, tap PLAY RESPONSE.';
         });
+      }
     } finally {
       if (mounted && id == requestId) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _replayResponse() async {
+    if (busy || disposed || !mounted || answer.trim().isEmpty) return;
+    setState(() {
+      muted = false;
+      error = '';
+      state = 'SPEAKING';
+    });
+    try {
+      // This call originates directly from a button tap, which is important
+      // for browser audio activation policies.
+      await tts.speak(answer);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          state = 'READY';
+          error = 'Speech playback failed. Check browser sound permissions and voices.';
+        });
+      }
     }
   }
 
@@ -1223,7 +1247,7 @@ class _ViraVoiceScreenState extends State<ViraVoiceScreen>
                           left: 12,
                           right: 12,
                           child: Text(
-                            'LOCAL OLLAMA  /  SPEECH INTERFACE',
+                            'VIRA AI  /  SPEECH INTERFACE',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: viraMuted,
@@ -1299,11 +1323,11 @@ class _ViraVoiceScreenState extends State<ViraVoiceScreen>
                             : () async {
                                 if (speech.isListening) {
                                   final spoken = transcript.trim();
-                                  await speech.stop();
                                   if (spoken.isNotEmpty) {
                                     await _send(spoken);
-                                  } else if (mounted) {
-                                    setState(() => state = 'READY');
+                                  } else {
+                                    await speech.stop();
+                                    if (mounted) setState(() => state = 'READY');
                                   }
                                 } else {
                                   await _startListening();
@@ -1324,10 +1348,18 @@ class _ViraVoiceScreenState extends State<ViraVoiceScreen>
                       OutlinedButton.icon(
                         onPressed: () async {
                           setState(() => muted = !muted);
-                          if (muted) await tts.stop();
+                          if (muted) {
+                            await tts.stop();
+                            await neuralPlayer.stop();
+                          }
                         },
                         icon: Icon(muted ? Icons.volume_off : Icons.volume_up),
                         label: Text(muted ? 'UNMUTE' : 'MUTE'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: busy || answer.trim().isEmpty ? null : _replayResponse,
+                        icon: const Icon(Icons.play_arrow),
+                        label: const Text('PLAY RESPONSE'),
                       ),
                       FilterChip(
                         label: const Text('AUTO CONTINUE (BETA)'),
@@ -1393,7 +1425,7 @@ class _ViraVoiceScreenState extends State<ViraVoiceScreen>
                   ),
                   const SizedBox(height: 10),
                   const Text(
-                    'Public demo: messages and saved AI context may be processed by a cloud AI provider. Avoid sensitive information. Microphone requires browser permission. Wake-word activation '
+                    'If automatic speech is blocked, tap PLAY RESPONSE. Public demo: messages and saved AI context may be processed by a cloud AI provider. Avoid sensitive information. Microphone requires browser permission. Wake-word activation '
                     'and voice authentication are not yet implemented. '
                     'Auto-continue depends on browser microphone policies.',
                     textAlign: TextAlign.center,
