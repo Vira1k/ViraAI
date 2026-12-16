@@ -1,0 +1,74 @@
+# Files and directories created by pub
+.dart_tool/
+.packages
+
+# Pubspec overrides
+pubspec_overrides.yaml
+
+# Agents
+.dart_skills/
+.agents/
+.claude/
+.gemini/
+.cursor/
+.vscode/mcp.json
+.codex/
+.mcp.json
+
+# Serverpod Cloud CLI
+.scloud/
+
+# Secrets
+.env
+.env.*
+!.env.example
+**/passwords.yaml
+**/passwords.yml
+**/secrets.yaml
+**/secrets.json
+**/service-account*.json
+*.pem
+*.key
+*.p12
+*.jks
+
+# Build and cache
+.dart_tool/
+build/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+.idea/
+.vscode/
+node_modules/
+__pycache__/
+
+# Local files
+*.log
+*.backup
+*.bak
+*.db
+*.sqlite
+*.sqlite3
+
+
+# Python environments
+.venv/
+venv/
+env/
+*.pyc
+__pycache__/
+
+# AI model weights
+*.onnx
+*.safetensors
+*.gguf
+*.pt
+*.pth
+
+# Private voice recordings and embeddings
+*.wav
+*.mp3
+*.npy
+*.npz
+

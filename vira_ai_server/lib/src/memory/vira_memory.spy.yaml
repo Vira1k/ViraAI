@@ -1,0 +1,7 @@
+﻿class: ViraMemory
+table: vira_memory
+fields:
+  ownerId: String
+  content: String
+  category: String
+  createdAt: DateTime

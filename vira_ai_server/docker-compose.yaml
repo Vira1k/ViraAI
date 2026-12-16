@@ -1,0 +1,44 @@
+services:
+  # Development services
+  postgres:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "8090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: vira_ai
+      POSTGRES_PASSWORD: "uH_4NUWJWgcASrL3lPPnk4lTbYEy1OGE"
+    volumes:
+      - vira_ai_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:6.2.6
+    ports:
+      - "8091:6379"
+    command: redis-server --requirepass "_qdyBF2MjuosyaBpuTif7MXOQnX4Yfsc"
+    environment:
+      - REDIS_REPLICATION_MODE=master
+
+  # Test services
+  postgres_test:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "9090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: vira_ai_test
+      POSTGRES_PASSWORD: "frbyO6_43tQY44ws1uxTrTsV5-mMa0ZP"
+    volumes:
+      - vira_ai_test_data:/var/lib/postgresql/data
+
+  redis_test:
+    image: redis:6.2.6
+    ports:
+      - "9091:6379"
+    command: redis-server --requirepass "I7q6nEJ8anMgZ83dypOu9RhjRzfYSUF6"
+    environment:
+      - REDIS_REPLICATION_MODE=master
+
+volumes:
+  vira_ai_data:
+  vira_ai_test_data:

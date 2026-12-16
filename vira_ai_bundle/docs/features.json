@@ -1,0 +1,182 @@
+[
+  {
+    "id": 1,
+    "name": "AI Chat",
+    "status": "prototype"
+  },
+  {
+    "id": 2,
+    "name": "Voice Input",
+    "status": "planned"
+  },
+  {
+    "id": 3,
+    "name": "Text to Speech",
+    "status": "planned"
+  },
+  {
+    "id": 4,
+    "name": "Hindi Support",
+    "status": "prototype"
+  },
+  {
+    "id": 5,
+    "name": "English Support",
+    "status": "prototype"
+  },
+  {
+    "id": 6,
+    "name": "Hinglish Support",
+    "status": "prototype"
+  },
+  {
+    "id": 7,
+    "name": "Personal Memory",
+    "status": "prototype"
+  },
+  {
+    "id": 8,
+    "name": "PDF Upload",
+    "status": "planned"
+  },
+  {
+    "id": 9,
+    "name": "Document Search",
+    "status": "planned"
+  },
+  {
+    "id": 10,
+    "name": "AI Summaries",
+    "status": "planned"
+  },
+  {
+    "id": 11,
+    "name": "OCR",
+    "status": "planned"
+  },
+  {
+    "id": 12,
+    "name": "Quiz Generator",
+    "status": "planned"
+  },
+  {
+    "id": 13,
+    "name": "Flashcards",
+    "status": "planned"
+  },
+  {
+    "id": 14,
+    "name": "Knowledge Graph",
+    "status": "planned"
+  },
+  {
+    "id": 15,
+    "name": "Voice Notes",
+    "status": "planned"
+  },
+  {
+    "id": 16,
+    "name": "Reminders",
+    "status": "planned"
+  },
+  {
+    "id": 17,
+    "name": "User Authentication",
+    "status": "planned"
+  },
+  {
+    "id": 18,
+    "name": "Cloud Sync",
+    "status": "planned"
+  },
+  {
+    "id": 19,
+    "name": "Smart Provider Manager",
+    "status": "planned"
+  },
+  {
+    "id": 20,
+    "name": "Zero-Paid Mode",
+    "status": "prototype"
+  },
+  {
+    "id": 21,
+    "name": "Offline Mode",
+    "status": "planned"
+  },
+  {
+    "id": 22,
+    "name": "Chat History",
+    "status": "prototype"
+  },
+  {
+    "id": 23,
+    "name": "Conversation Search",
+    "status": "planned"
+  },
+  {
+    "id": 24,
+    "name": "Bookmarks",
+    "status": "prototype"
+  },
+  {
+    "id": 25,
+    "name": "Notes",
+    "status": "prototype"
+  },
+  {
+    "id": 26,
+    "name": "Task Manager",
+    "status": "prototype"
+  },
+  {
+    "id": 27,
+    "name": "Daily Planner",
+    "status": "prototype"
+  },
+  {
+    "id": 28,
+    "name": "Study Assistant",
+    "status": "prototype"
+  },
+  {
+    "id": 29,
+    "name": "Code Assistant",
+    "status": "prototype"
+  },
+  {
+    "id": 30,
+    "name": "Translation",
+    "status": "prototype"
+  },
+  {
+    "id": 31,
+    "name": "Writing Assistant",
+    "status": "prototype"
+  },
+  {
+    "id": 32,
+    "name": "Web Search",
+    "status": "planned"
+  },
+  {
+    "id": 33,
+    "name": "File Organizer",
+    "status": "planned"
+  },
+  {
+    "id": 34,
+    "name": "Privacy Controls",
+    "status": "planned"
+  },
+  {
+    "id": 35,
+    "name": "JARVIS Dashboard",
+    "status": "prototype"
+  },
+  {
+    "id": 36,
+    "name": "Voice Authentication",
+    "status": "planned"
+  }
+]
