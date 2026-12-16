@@ -87,6 +87,20 @@ The optional neural voice backend needs Python dependencies from `voice_backend/
 
 The inference model runs locally and memory queries are scoped to the authenticated user's identifier. This is a hackathon prototype, not a production security guarantee. Avoid entering sensitive personal data. Use fresh database credentials, bind development services to loopback, configure rate limits and secure authentication before exposing the app publicly. The repository is not a hosted live demo: localhost services must run on the evaluator's own machine. Production hosting and biometric voice authentication are future work.
 
+## Future Roadmap
+
+The following capabilities are planned improvements, not claims about the current MVP.
+
+| Phase | Planned improvements |
+| --- | --- |
+| Phase 1 — Reliability and security | Verify guest and email sign-in, finish end-to-end voice testing, improve error handling, rotate development credentials, add rate limits, automated tests and a reproducible deployment setup. |
+| Phase 2 — Advanced voice | Wake-word activation, continuous conversation, interruption handling, multilingual speech (English, Hindi and Hinglish), and optional voice biometric verification with liveness checks and a secure fallback. |
+| Phase 3 — Intelligent memory | Semantic memory search using embeddings, retrieval-augmented generation (RAG) over personal documents, memory editing and deletion, and user-controlled retention. |
+| Phase 4 — Personal productivity | Reminders, calendar integration, task planning, document summarization, OCR and image understanding, with explicit confirmation for sensitive actions. |
+| Phase 5 — Local-first AI platform | Faster inference, configurable local and optional cloud models, mobile and desktop optimization, encrypted synchronization, and a privacy-conscious hosted demo. |
+
+**Long-term vision:** Build VIRA into a proactive, multilingual personal AI assistant that understands user context, supports daily workflows and keeps users in control of their data.
+
 ## Author
 
 Vishal Kumar Singh — [GitHub](https://github.com/Vira1k)
