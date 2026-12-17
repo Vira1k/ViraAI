@@ -1,4 +1,4 @@
-﻿import 'package:serverpod/serverpod.dart';
+import 'package:serverpod/serverpod.dart';
 import '../generated/protocol.dart';
 
 class MemoryEndpoint extends Endpoint {
@@ -31,7 +31,6 @@ class MemoryEndpoint extends Endpoint {
       session,
       where: (t) => t.ownerId.equals(ownerId),
       orderBy: (t) => t.createdAt,
-      
     );
   }
 
@@ -43,8 +42,7 @@ class MemoryEndpoint extends Endpoint {
 
     final memory = await ViraMemory.db.findFirstRow(
       session,
-      where: (t) =>
-          t.id.equals(id) & t.ownerId.equals(ownerId),
+      where: (t) => t.id.equals(id) & t.ownerId.equals(ownerId),
     );
 
     if (memory == null) return false;
@@ -53,4 +51,3 @@ class MemoryEndpoint extends Endpoint {
     return true;
   }
 }
-

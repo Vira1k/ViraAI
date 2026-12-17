@@ -1,4 +1,4 @@
-﻿import 'package:serverpod_auth_idp_server/providers/anonymous.dart';
+import 'package:serverpod_auth_idp_server/providers/anonymous.dart';
 import 'dart:io';
 
 import 'package:serverpod_auth_idp_server/core.dart';
@@ -23,7 +23,8 @@ void run(List<String> args) async {
       // Use JWT for authentication keys towards the server.
       JwtConfigFromPasswords(),
     ],
-    identityProviderBuilders: [ AnonymousIdpConfig(),
+    identityProviderBuilders: [
+      AnonymousIdpConfig(),
       // Configure the email identity provider for email/password authentication.
       // The default setup works with Serverpod Cloud without configuration. In
       // development the verification codes are logged to the console, and in
@@ -104,4 +105,3 @@ void run(List<String> args) async {
   // Start the server.
   await pod.start();
 }
-
